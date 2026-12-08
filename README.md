@@ -6,7 +6,9 @@ SC6000 …) browse, search and load music from a computer.
 
 It was reverse-engineered from **Engine DJ 5.1.0** (Windows) and the
 **Engine OS 5.0.4** firmware of a Denon SC LIVE 4, and validated against both
-the real Engine DJ server and a real SC LIVE 4. With it you can:
+the real Engine DJ server and a real SC LIVE 4. Engine DJ 5.4.0 and Engine OS
+5.4.0 use the same protocol unchanged
+([report 26](re/findings/26-engine-5.4.0-delta.md)). With it you can:
 
 - **serve a library to players without Engine DJ** — a music folder, a managed
   library that stores songs and everything players analyse, or an existing
@@ -22,7 +24,7 @@ the real Engine DJ server and a real SC LIVE 4. With it you can:
 
 | area | how it was verified |
 |---|---|
-| Protocol schema | `.proto` regenerated from the descriptors embedded in Engine DJ 5.1.0 **and** the SC LIVE 4 firmware (byte-identical); test proves equivalence. |
+| Protocol schema | `.proto` regenerated from the descriptors embedded in Engine DJ 5.1.0 **and** the SC LIVE 4 firmware 5.0.4; Engine DJ 5.4.0 and firmware 5.4.0 embed the same bytes. A test proves equivalence with all four. |
 | Discovery | Byte-exact against Engine DJ's captured announcement; SC LIVE 4 lists and connects to our hosts. |
 | Browse / search semantics | 15 recorded Engine DJ answers reproduced exactly (order, filters, search, filter lists). |
 | Performance data | Blob codecs round-trip Engine DJ's database blobs and the blobs an SC LIVE 4 wrote back; GetTrack cue/loop rendering matches Engine DJ. |

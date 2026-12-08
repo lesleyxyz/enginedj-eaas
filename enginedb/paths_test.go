@@ -16,6 +16,13 @@ func TestMediaPath(t *testing.T) {
 		{"../../../../../x.mp3", "C:/../x.mp3"},
 		{"", root},
 		{root + "/EAASSynth/absolute.wav", root + "/EAASSynth/absolute.wav"},
+		// Any [A-Za-z][A-Za-z0-9$]*: is a root name (report 17), so the
+		// streaming:// paths of Engine DJ 5.4.0 (report 26) are absolute.
+		{"streaming://Beatport%20LINK/Track/12345", "Streaming:/Beatport%20LINK/Track/12345"},
+		{"vol$2:/Music/x.mp3", "Vol$2:/Music/x.mp3"},
+		{"vol-2:/Music/x.mp3", root + "/vol-2:/Music/x.mp3"},
+		{"ab:x.mp3", root + "/ab:x.mp3"}, // root name without root directory: relative
+		{"net://NAS/Music/./x.mp3", "net://NAS/Music/x.mp3"},
 	} {
 		if got := mediaPath(root, tc.db); got != tc.want {
 			t.Errorf("mediaPath(%q) = %q, want %q", tc.db, got, tc.want)
@@ -43,6 +50,9 @@ func TestRelativeToRoot(t *testing.T) {
 		{"<" + root + "/t1.wav>", "", false},
 		{"relative/t1.wav", "", false},
 		{root + "/\xff.wav", "", false},
+		{"streaming://Beatport%20LINK/Track/12345", "", false},
+		{"Streaming:/Beatport%20LINK/Track/12345", "", false},
+		{"net://NAS/Music/x.mp3", "", false},
 	} {
 		rel, ok := relativeToRoot(root, tc.request)
 		if rel != tc.rel || ok != tc.ok {

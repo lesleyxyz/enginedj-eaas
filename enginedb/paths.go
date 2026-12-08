@@ -8,15 +8,15 @@ import (
 // Engine DJ resolves Track.path with Boost.Filesystem (report 17): relative
 // paths are appended to the "Engine Library" folder, the result is
 // normalised lexically ("." dropped, ".." pops the previous element, no
-// filesystem access, no case changes), the drive letter is upper-cased and
-// every separator becomes '/'. The /download validator goes the other way:
+// filesystem access, no case changes), the root name's first character is
+// upper-cased and every separator becomes '/'. The /download validator goes the other way:
 // it makes the requested path relative to the library folder (element-wise,
 // case-sensitive above the folder) and looks for a Track whose path equals
 // it ASCII-case-insensitively.
 
 // winPath is a path split the way Boost does on Windows.
 type winPath struct {
-	name  string   // root name: "C:" or `\\server`, "" when absent
+	name  string   // root name: "C:", "streaming:" or `\\server`, "" when absent
 	dir   bool     // a root directory follows the root name
 	elems []string // file name elements; separators are not elements
 	slash bool     // the path ends with a separator after an element
@@ -24,12 +24,15 @@ type winPath struct {
 
 func isSep(c byte) bool { return c == '/' || c == '\\' }
 
+// A root name is a device name, [A-Za-z][A-Za-z0-9$]*: (a drive letter, but
+// also "streaming:" or "net:", report 17), or `\\server`.
 func parsePath(p string) winPath {
 	var w winPath
 	rest := p
 	switch {
-	case len(p) >= 2 && p[1] == ':' && isLetter(p[0]):
-		w.name, rest = p[:2], p[2:]
+	case deviceNameLen(p) > 0:
+		n := deviceNameLen(p)
+		w.name, rest = p[:n], p[n:]
 	case len(p) >= 3 && isSep(p[0]) && isSep(p[1]) && !isSep(p[2]):
 		end := 2
 		for end < len(p) && !isSep(p[end]) {
@@ -48,6 +51,23 @@ func parsePath(p string) winPath {
 }
 
 func isLetter(c byte) bool { u := c &^ 0x20; return 'A' <= u && u <= 'Z' }
+
+// deviceNameLen is the length of a leading [A-Za-z][A-Za-z0-9$]*: (colon
+// included), 0 when there is none.
+func deviceNameLen(p string) int {
+	if p == "" || !isLetter(p[0]) {
+		return 0
+	}
+	for i := 1; i < len(p); i++ {
+		switch c := p[i]; {
+		case c == ':':
+			return i + 1
+		case !isLetter(c) && !('0' <= c && c <= '9') && c != '$':
+			return 0
+		}
+	}
+	return 0
+}
 
 // absolute reports Boost's Windows is_absolute: a root name and a root
 // directory (a leading separator alone is "root-relative").
@@ -87,25 +107,34 @@ func (w winPath) normal() winPath {
 	return out
 }
 
-// upperDrive upper-cases a drive letter, as Engine DJ's root key does.
-func upperDrive(name string) string {
-	if len(name) == 2 && name[1] == ':' {
-		return strings.ToUpper(name[:1]) + ":"
+// upperRootName upper-cases the first character of a root name ("c:" ->
+// "C:", "streaming:" -> "Streaming:"), as Engine DJ's root key does; a
+// `\\server` name is unchanged.
+func upperRootName(name string) string {
+	if name != "" && isLetter(name[0]) {
+		return strings.ToUpper(name[:1]) + name[1:]
 	}
 	return name
 }
 
 // mediaPath returns the absolute path Engine DJ announces for a Track.path
 // (without the angle brackets): the library root joined with relative paths,
-// normalised, '/' only, upper-case drive letter. A NULL or empty path gives
-// the library folder itself.
+// normalised, '/' only, the root name's first character upper-cased. A NULL
+// or empty path gives the library folder itself. A net:// path keeps its
+// spelling, and Engine DJ puts back the '/' that normalising drops.
+// Streaming tracks (Engine DJ 5.4.0 stores their streaming:// URI as the
+// path, report 26) come out as "Streaming:/<service>/Track/<id>".
 func mediaPath(root, dbPath string) string {
+	if strings.HasPrefix(dbPath, "net://") {
+		g := parsePath(dbPath).normal().generic() // "net:/host/x"
+		return g[:4] + "/" + g[4:]
+	}
 	p := dbPath
-	if w := parsePath(dbPath); !w.absolute() && !strings.HasPrefix(dbPath, "net://") {
+	if !parsePath(dbPath).absolute() {
 		p = appendPath(root, dbPath)
 	}
 	w := parsePath(p).normal()
-	w.name = upperDrive(w.name)
+	w.name = upperRootName(w.name)
 	return w.generic()
 }
 
@@ -131,8 +160,10 @@ func lowerBeforeColon(s string) string {
 }
 
 // rootKey is the key Engine DJ registers a library under and looks request
-// paths up with: the drive (upper-cased), the leading '/' of a POSIX path,
-// or nothing.
+// paths up with: the root name (upper-cased), the leading '/' of a POSIX
+// path, or nothing. Engine DJ upper-cases only the first character; the two
+// agree for drive letters, so a request is matched with the same result for
+// any library on a drive.
 func rootKey(p string) string {
 	w := parsePath(p)
 	switch {

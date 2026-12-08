@@ -7,7 +7,10 @@ library, loads tracks onto its decks, and writes its own analysis back.
 
 This document specifies the protocol as implemented by **Engine DJ 5.1.0** (build
 `5.1.0.2acfe893c4`, Windows) and consumed by **Engine OS 5.0.4** (validated against a
-real Denon **SC LIVE 4**). It is written for engineers who implement their own EAAS
+real Denon **SC LIVE 4**). **Engine DJ 5.4.0** and **Engine OS 5.4.0** speak the same
+protocol: the same schema, the same server and client code, the same constants
+([report 26](../re/findings/26-engine-5.4.0-delta.md)). Their only EAAS-related
+change is that the player rebinds discovery when an interface's addresses change. It is written for engineers who implement their own EAAS
 host (for example a custom storage or search layer behind this repository's `server`
 package) or their own client, without reading the reverse-engineering notes.
 
@@ -156,8 +159,9 @@ reloads, so a host's answers must always reflect current data.
 The protobuf schema is in `proto/` (`service.proto`, `library.proto`,
 `events.proto`, `network_trust_service.proto`). These files were regenerated from the
 `FileDescriptorProto`s embedded in Engine DJ 5.1.0 **and** in the Engine OS 5.0.4
-firmware, which are byte-identical (OBSERVED; `proto/descriptor_test.go` proves the
-equivalence). Field numbers matter and contain gaps that must be preserved, for
+firmware, which are byte-identical. The sets in Engine DJ 5.4.0 and Engine OS 5.4.0
+are byte-identical to them too (OBSERVED; `proto/descriptor_test.go` proves the
+equivalence for all four). Field numbers matter and contain gaps that must be preserved, for
 example `EventStreamRequest` has fields 2 and 3 only, `TrackMetadata` has no field
 2 and `ListTrack` has fields 1 and 4.
 
@@ -897,6 +901,14 @@ folder that contains `Database2/`):
   `EAASSynth\backslash.wav`, `./EAASSynth/../EAASSynth/dot.wav` and
   `EAASSynth//double.wav` became `<…/Engine Library/EAASSynth/backslash.wav>`,
   `<…/EAASSynth/dot.wav>` and `<…/EAASSynth/double.wav>`.
+- an absolute stored path is not joined: one that starts with a root name and a
+  separator. A root name is a drive letter, but also any `[A-Za-z][A-Za-z0-9$]*:`
+  or `\\server`. The root name's first character is upper-cased, the rest is
+  normalised the same way (OBSERVED in code, report 17). Engine DJ 5.4.0 stores a
+  saved streaming track's `streaming://` URI as its path (schema 3.0.4, report 26).
+  `streaming://Beatport%20LINK/Track/12345` therefore becomes
+  `Streaming:/Beatport%20LINK/Track/12345` (INFERRED). That file does not exist,
+  so `GetTrack` answers `Could not locate track`.
 - raw UTF-8, no escaping: `<…/EAASSynth/Ünïcødé 東京 🔥.wav>` and
   `<…/EAASSynth/100% a+b&c=d #1.wav>` are sent as such.
 - only handed out when the file exists ([8.6](#86-gettrack)).

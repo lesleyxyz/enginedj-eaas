@@ -17,18 +17,24 @@ import (
 )
 
 // TestDescriptorsMatchEngineDJ proves the generated schema is the one Engine DJ
-// 5.1.0 was compiled with: testdata holds the FileDescriptorProtos extracted
-// from Engine DJ.exe (re/tools/descdump). protoc embeds descriptors in C++
-// without json_name or source info, so those are cleared before comparing.
+// was compiled with: testdata holds the FileDescriptorProtos extracted from
+// Engine DJ.exe 5.1.0 and EngineDJ-5.4.0.exe (re/tools/descdump). protoc
+// embeds descriptors in C++ without json_name or source info, so those are
+// cleared before comparing.
 func TestDescriptorsMatchEngineDJ(t *testing.T) {
-	checkDescriptors(t, "testdata/enginedj-5.1.0-descriptors.binpb")
+	for _, v := range []string{"5.1.0", "5.4.0"} {
+		t.Run(v, func(t *testing.T) { checkDescriptors(t, "testdata/enginedj-"+v+"-descriptors.binpb") })
+	}
 }
 
-// TestDescriptorsMatchEngineOS does the same for the player side: the set
+// TestDescriptorsMatchEngineOS does the same for the player side: the sets
 // extracted from /usr/Engine/Engine of the Denon SC LIVE 4 firmware
-// (Engine OS 5.0.4, SCLIVE4-5.0.4-Update.img), byte-identical to Engine DJ's.
+// (Engine OS 5.0.4 and 5.4.0, SCLIVE4-<version>-Update.img), byte-identical
+// to Engine DJ's.
 func TestDescriptorsMatchEngineOS(t *testing.T) {
-	checkDescriptors(t, "testdata/engineos-5.0.4-descriptors.binpb")
+	for _, v := range []string{"5.0.4", "5.4.0"} {
+		t.Run(v, func(t *testing.T) { checkDescriptors(t, "testdata/engineos-"+v+"-descriptors.binpb") })
+	}
 }
 
 func checkDescriptors(t *testing.T, path string) {
