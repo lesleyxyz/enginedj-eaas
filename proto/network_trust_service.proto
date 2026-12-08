@@ -1,0 +1,30 @@
+syntax = "proto3";
+package networktrust.v1;
+option go_package = "gitlab.inmusicbrands.com/cloud/protobuf/clients/go/networktrust/v1";
+message CreateTrustRequest {
+  string ed25519_pk = 1;
+  uint32 wireguard_port = 2;
+  string device_name = 3;
+}
+message CreateTrustResponse {
+  oneof response {
+    CreateTrustGranted granted = 1;
+    CreateTrustDenied denied = 2;
+    CreateTrustBusy busy = 3;
+  }
+}
+message CreateTrustBusy {
+  CreateTrustBusyReason reason = 1;
+}
+message CreateTrustDenied {
+}
+message CreateTrustGranted {
+}
+enum CreateTrustBusyReason {
+  CREATE_TRUST_BUSY_REASON_UNSPECIFIED = 0;
+  CREATE_TRUST_BUSY_REASON_TOO_MANY_ATTEMPTS = 1;
+  CREATE_TRUST_BUSY_REASON_HANDLING_ANOTHER_REQUEST = 2;
+}
+service NetworkTrustService {
+  rpc CreateTrust ( CreateTrustRequest ) returns ( CreateTrustResponse );
+}

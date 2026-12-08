@@ -1,0 +1,157 @@
+syntax = "proto3";
+package enginelibrary.v1;
+import "google/protobuf/timestamp.proto";
+option go_package = "gitlab.inmusicbrands.com/cloud/rpc-protos.git/clients/go/enginelibrary/v1";
+message BlobProvider {
+  BlobProviderType type = 1;
+  string id = 2;
+}
+message Color {
+  uint32 r = 1;
+  uint32 g = 2;
+  uint32 b = 3;
+  uint32 a = 4;
+}
+message Credentials {
+  string access_token = 1;
+}
+message HistorySession {
+  string id = 1;
+  string title = 2;
+  uint64 title_event_id = 5;
+  google.protobuf.Timestamp start_time = 3;
+  string timezone = 4;
+  uint64 deleted_by_event_id = 6;
+  uint32 estimated_duration_seconds = 7;
+  uint32 played_track_count = 8;
+}
+message HistoryPlayedTrack {
+  uint64 created_by_event_id = 1;
+  PlayedTrack played_track = 2;
+  uint64 deleted_by_event_id = 3;
+}
+message Library {
+  string id = 1;
+  string title = 2;
+  LibraryLogo logo = 3;
+}
+message ListTrack {
+  TrackMetadata metadata = 1;
+  bytes preview_artwork = 4;
+}
+message Loop {
+  string name = 1;
+  optional double loop_in = 2;
+  optional double loop_out = 3;
+  Color color = 4;
+  bool active_on_load = 5;
+}
+message MainCue {
+  double position = 1;
+  bool is_set_manually = 2;
+  double initial_position = 3;
+}
+message PlayedTrack {
+  string played_track_id = 1;
+  TrackMetadata metadata = 2;
+  google.protobuf.Timestamp start_time = 3;
+}
+message PlaylistMetadata {
+  string id = 1;
+  string title = 2;
+  uint32 track_count = 3;
+  repeated PlaylistMetadata playlists = 4;
+  ListType list_type = 5;
+}
+message QuickCue {
+  string name = 1;
+  double position = 2;
+  Color color = 3;
+}
+message SearchFilterValue {
+  string value = 1;
+}
+message SearchFilterOptions {
+  repeated SearchFilterValue genres = 1;
+  repeated SearchFilterValue artists = 2;
+  repeated SearchFilterValue albums = 3;
+  repeated SearchFilterValue bpms = 4;
+  repeated SearchFilterValue keys = 5;
+}
+message Track {
+  TrackMetadata metadata = 1;
+  TrackPerformanceData performance_data = 2;
+  TrackLocation location = 3;
+}
+message TrackBlob {
+  oneof type {
+    TrackBlobUrl url = 1;
+  }
+}
+message TrackBlobUrl {
+  string url = 1;
+  uint32 file_size = 2;
+}
+message TrackPerformanceData {
+  string id = 1;
+  bytes beat_grid = 3;
+  map<uint32, QuickCue> quick_cues = 4;
+  map<uint32, Loop> loops = 5;
+  MainCue main_cue = 6;
+  bytes overview_waveform = 7;
+  optional InitialImportSource initial_import_source = 8;
+  optional double bpm = 9;
+  optional bytes overview_waveform_rgb = 10;
+}
+message TrackMetadata {
+  string id = 1;
+  string title = 3;
+  string artist = 4;
+  string album = 5;
+  optional double bpm = 6;
+  string key = 7;
+  uint32 rating = 8;
+  uint32 year = 9;
+  string genre = 10;
+  string comment = 11;
+  string label = 12;
+  uint32 length_seconds = 13;
+  string composer = 14;
+  string remixer = 15;
+  optional google.protobuf.Timestamp date_added = 16;
+}
+message TrackLocation {
+  BlobProvider provider = 1;
+  string key = 2;
+}
+enum BlobProviderType {
+  BLOB_PROVIDER_TYPE_UNSPECIFIED = 0;
+  BLOB_PROVIDER_TYPE_ENGINE_DIRECT = 1;
+  BLOB_PROVIDER_TYPE_ENGINE_CONNECT = 2;
+  BLOB_PROVIDER_TYPE_DROPBOX = 3;
+  BLOB_PROVIDER_TYPE_GOOGLE_DRIVE = 4;
+  BLOB_PROVIDER_TYPE_ONEDRIVE = 5;
+}
+enum BlobType {
+  BLOB_TYPE_UNSPECIFIED = 0;
+  BLOB_TYPE_TRACK_AUDIO = 1;
+}
+enum InitialImportSource {
+  INITIAL_IMPORT_SOURCE_UNSPECIFIED = 0;
+  INITIAL_IMPORT_SOURCE_SERATO = 1;
+  INITIAL_IMPORT_SOURCE_REKORDBOX = 2;
+  INITIAL_IMPORT_SOURCE_TRAKTOR = 3;
+}
+enum LibraryLogo {
+  LIBRARY_LOGO_UNSPECIFIED = 0;
+  LIBRARY_LOGO_ENGINE = 1;
+  LIBRARY_LOGO_APPLE_MUSIC_APP = 2;
+  LIBRARY_LOGO_REKORDBOX = 3;
+  LIBRARY_LOGO_SERATO = 4;
+  LIBRARY_LOGO_TRAKTOR = 5;
+}
+enum ListType {
+  LIST_TYPE_UNSPECIFIED = 0;
+  LIST_TYPE_PLAY = 1;
+  LIST_TYPE_SMART = 2;
+}

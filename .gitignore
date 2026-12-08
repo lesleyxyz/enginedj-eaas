@@ -1,0 +1,13 @@
+# Build output
+*.exe
+*.test
+
+# Reverse-engineering workspace (tools, findings, evidence, firmware images):
+# local only, never published.
+/re/
+
+# Local scratch
+/tmp/
+
+# Device firmware images
+/*.img
