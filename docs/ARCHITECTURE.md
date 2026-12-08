@@ -44,7 +44,7 @@ specified in [PROTOCOL.md](PROTOCOL.md); this document explains the code.
 | `cmd/eaas` | CLI client: discover, trust, browse, search, download, watch events, raw RPC calls. |
 | `cmd/eaas-conformance` | Record/compare conformance runs. |
 | `cmd/eaas-probe` | Research probe: a deliberately simple host that logs every interaction. |
-| `re/` | Reverse-engineering workspace: tools, findings (`re/findings/*.md`), evidence. |
+| `re/` | Reverse-engineering workspace: tools, findings (`re/findings/*.md`), evidence. Not published in this repository; tests that replay its recordings skip when it is absent. |
 
 ## The backend contract
 

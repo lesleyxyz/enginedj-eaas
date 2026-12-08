@@ -29,7 +29,6 @@ the real Engine DJ server and a real SC LIVE 4. With it you can:
 | Events / force resync | SC LIVE 4 reloads on our hierarchy/content events; Engine DJ's stream framing and echo rules reproduced. |
 | Server end-to-end | Real SC LIVE 4 browsed `eaasd`, kept its event stream open, obeyed resync. |
 
-Reverse-engineering notes and evidence: [`re/findings/`](re/findings).
 Protocol specification: [`docs/PROTOCOL.md`](docs/PROTOCOL.md).
 Code architecture and extension guide: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 Writing your own storage/search backend: [`docs/BACKEND-GUIDE.md`](docs/BACKEND-GUIDE.md) (example: `cmd/eaas-example`).
@@ -88,8 +87,11 @@ changes) — see [ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 `proto/` `gen/` schema · `discovery/` · `server/` · `client/` · `library/`
 (contract, query semantics, `memory/`) · `store/` · `enginedb/` · `perfdata/` ·
-`conformance/` · `cmd/` (`eaasd`, `eaas`, `eaas-conformance`, `eaas-probe`) ·
-`re/` reverse-engineering tools, findings and evidence.
+`conformance/` · `cmd/` (`eaasd`, `eaas`, `eaas-conformance`, `eaas-probe`).
+
+The reverse-engineering workspace (`re/`: tools, findings, evidence) that the
+docs and test comments cite is not published here; the tests that replay its
+recordings skip when it is absent.
 
 ## Legal
 

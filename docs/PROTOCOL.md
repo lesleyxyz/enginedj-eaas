@@ -63,6 +63,10 @@ behaviour of *this repository's* code are marked as such ("this implementation")
 Sources are listed from most to least authoritative. When they disagree, the
 higher one wins and the conflict is noted.
 
+The `re/` workspace cited here and throughout this document (findings and
+evidence) is not published in this repository, so those links and paths do not
+resolve here.
+
 1. **Live recordings.**
    - Engine DJ 5.1.0 as a server, *run 2* (a synthetic library built to hit edge
      cases): `re/evidence/live/enginedj-5.1.0-run2/` — `phase-a/` (432 read-only
